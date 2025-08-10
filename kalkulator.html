@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimasi Hasil Produksi dan Kebutuhan Bahan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better mobile experience */
+        @media (max-width: 640px) {
+            .input-section {
+                padding: 1rem;
+            }
+        }
+
+        /* Animation effects */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .bg-gradient-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-custom text-white flex flex-col items-center p-4">
+    <header class="w-full max-w-4xl text-center mb-8 mt-6 animate-fade-in">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Estimasi Hasil Produksi dan Kebutuhan Bahan</h1>
+        <p class="text-lg md:text-xl opacity-90">Hitung hasil produksi dan kebutuhan bahan dengan mudah</p>
+    </header>
+
+    <main class="w-full max-w-4xl">
+        <div class="card rounded-2xl shadow-xl overflow-hidden mb-8 animate-fade-in" style="animation-delay: 0.2s">
+            <div class="p-6">
+                <div class="input-section mb-4">
+                    <label for="cvt" class="block text-sm font-medium mb-2">CVT (input)</label>
+                    <input type="number" id="cvt" class="w-full p-4 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-300 text-white placeholder-white/50" placeholder="Masukkan CVT" required>
+                </div>
+                <div class="input-section mb-4">
+                    <label for="ct" class="block text-sm font-medium mb-2">CT (input)</label>
+                    <input type="number" id="ct" class="w-full p-4 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-300 text-white placeholder-white/50" placeholder="Masukkan CT" required>
+                </div>
+                <div class="input-section mb-4">
+                    <label for="gramasi" class="block text-sm font-medium mb-2">Gramasi (input)</label>
+                    <input type="number" id="gramasi" class="w-full p-4 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-300 text-white placeholder-white/50" placeholder="Masukkan Gramasi" required>
+                </div>
+                <div class="input-section mb-4">
+                    <label for="runner" class="block text-sm font-medium mb-2">Dengan Runner?</label>
+                    <select id="runner" class="w-full p-4 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-300 text-white placeholder-white/50">
+                        <option value="no">Tidak</option>
+                        <option value="yes">Ya</option>
+                    </select>
+                </div>
+                <div class="input-section mb-4" id="runner-gramasi-section" style="display: none;">
+                    <label for="runner-gramasi" class="block text-sm font-medium mb-2">Gramasi Runner (input)</label>
+                    <input type="number" id="runner-gramasi" class="w-full p-4 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-300 text-white placeholder-white/50" placeholder="Masukkan Gramasi Runner">
+                </div>
+                <button onclick="calculate()" class="mt-4 w-full p-4 bg-purple-600 rounded-lg hover:bg-purple-700 transition duration-200">Hitung</button>
+            </div>
+        </div>
+
+        <div id="result" class="card rounded-2xl p-6 hidden animate-fade-in" style="animation-delay: 0.4s">
+            <h2 class="text-xl font-semibold mb-4">Hasil Estimasi</h2>
+            <div id="output" class="text-white"></div>
+        </div>
+    </main>
+
+    <footer class="mt-12 mb-6 text-center text-white/70 text-sm animate-fade-in" style="animation-delay: 0.6s">
+        <p>© 2023 Estimasi Produksi | Dibuat dengan ♥ untuk pendidikan</p>
+    </footer>
+
+    <script>
+        // Show or hide runner gramasi input based on selection
+        document.getElementById('runner').addEventListener('change', function() {
+            const runnerGramasiSection = document.getElementById('runner-gramasi-section');
+            if (this.value === 'yes') {
+                runnerGramasiSection.style.display = 'block';
+            } else {
+                runnerGramasiSection.style.display = 'none';
+                document.getElementById('runner-gramasi').value = ''; // Clear the input
+            }
+        });
+
+        function calculate() {
+            const cvt = parseFloat(document.getElementById('cvt').value);
+            const ct = parseFloat(document.getElementById('ct').value);
+            const gramasi = parseFloat(document.getElementById('gramasi').value);
+            const runnerOption = document.getElementById('runner').value;
+            const runnerGramasi = runnerOption === 'yes' ? parseFloat(document.getElementById('runner-gramasi').value) : 0;
+
+            if (isNaN(cvt) || isNaN(ct) || isNaN(gramasi) || (runnerOption === 'yes' && isNaN(runnerGramasi))) {
+                alert('Masukkan angka yang valid');
+                return;
+            }
+
+            const hasilProduksiPerShift = (cvt * 8 * 60 * 60) / ct;
+            let kebutuhanBahanPerShift;
+
+            if (runnerOption === 'yes') {
+                kebutuhanBahanPerShift = (hasilProduksiPerShift * gramasi / 1000) + ((hasilProduksiPerShift / cvt) * runnerGramasi / 1000);
+            } else {
+                kebutuhanBahanPerShift = (hasilProduksiPerShift * gramasi / 1000);
+            }
+
+            const output = `
+                <p><strong>Hasil Produksi per Shift:</strong> ${hasilProduksiPerShift.toFixed(2)} unit</p>
+                <p><strong>Kebutuhan Bahan per Shift:</strong> ${kebutuhanBahanPerShift.toFixed(2)} kg</p>
+            `;
+
+            document.getElementById('output').innerHTML = output;
+            document.getElementById('result').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
